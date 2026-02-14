@@ -1,26 +1,19 @@
-import { join } from "path"
-import { HttpMethod, Headers } from ".."
-import { FormatPath, GetBasePath } from "../internals"
+import { Headers, HttpMethod } from ".."
+import { GetBasePath } from "../internals"
 
 export const HTTP_CODE_TOKEN = Symbol("lib:httpCode")
 export const HTTP_METHOD_TOKEN = Symbol("lib:httpMethod")
 export const HTTP_HEADER_TOKEN = Symbol("lib:httpHeader")
 
-function _CreateDecorator(
-  httpMethod: HttpMethod,
-  extraPath?: string
-): MethodDecorator {
+function _CreateDecorator(httpMethod: HttpMethod): MethodDecorator {
   return function (
     target: Function | object,
     propertyKey: string | symbol,
-    descriptor: PropertyDescriptor
+    descriptor: PropertyDescriptor,
   ) {
-    const basePath = GetBasePath()
-    const path = FormatPath(
-      join(basePath, !extraPath || extraPath === "/" ? "" : extraPath)
-    )
-
+    const path = GetBasePath()
     const payload = { httpMethod, path }
+
     Reflect.defineMetadata(HTTP_METHOD_TOKEN, payload, target, propertyKey)
   }
 }
@@ -34,7 +27,7 @@ export function HttpCode(code: number): MethodDecorator {
   return function (
     target: object,
     propertyKey: string | symbol,
-    descriptor: PropertyDescriptor
+    descriptor: PropertyDescriptor,
   ) {
     Reflect.defineMetadata(HTTP_CODE_TOKEN, code, target, propertyKey)
   }
@@ -48,12 +41,12 @@ export function HttpCode(code: number): MethodDecorator {
  */
 export function SetHeader(
   key: string,
-  value: string
+  value: string,
 ): MethodDecorator & ClassDecorator {
   return function (
     target: Function | object,
     propertyKey?: string | symbol,
-    descriptor?: PropertyDescriptor
+    descriptor?: PropertyDescriptor,
   ) {
     if (propertyKey) {
       const headers: Headers =
@@ -73,45 +66,40 @@ export function SetHeader(
 
 /**
  * Define method as a GET endpoint
- * @param path - If you want to specify a custom path for the endpoint, you have to define route's folder as multiple parameters route (e.g. [...params])
  * @returns MethodDecorator
  */
-export function Get(path?: string): MethodDecorator {
-  return _CreateDecorator(HttpMethod.GET, path)
+export function Get(): MethodDecorator {
+  return _CreateDecorator(HttpMethod.GET)
 }
 
 /**
  * Define method as a POST endpoint
- * @param path - If you want to specify a custom path for the endpoint, you have to define route's folder as multiple parameters route (e.g. [...params])
  * @returns MethodDecorator
  */
-export function Post(path?: string): MethodDecorator {
-  return _CreateDecorator(HttpMethod.POST, path)
+export function Post(): MethodDecorator {
+  return _CreateDecorator(HttpMethod.POST)
 }
 
 /**
  * Define method as a PUT endpoint
- * @param path - If you want to specify a custom path for the endpoint, you have to define route's folder as multiple parameters route (e.g. [...params])
  * @returns MethodDecorator
  */
-export function Put(path?: string): MethodDecorator {
-  return _CreateDecorator(HttpMethod.PUT, path)
+export function Put(): MethodDecorator {
+  return _CreateDecorator(HttpMethod.PUT)
 }
 
 /**
  * Define method as a PATCH endpoint
- * @param path - If you want to specify a custom path for the endpoint, you have to define route's folder as multiple parameters route (e.g. [...params])
  * @returns MethodDecorator
  */
-export function Patch(path?: string) {
-  return _CreateDecorator(HttpMethod.PATCH, path)
+export function Patch() {
+  return _CreateDecorator(HttpMethod.PATCH)
 }
 
 /**
  * Define method as a DELETE endpoint
- * @param path - If you want to specify a custom path for the endpoint, you have to define route's folder as multiple parameters route (e.g. [...params])
  * @returns MethodDecorator
  */
-export function Delete(path?: string): MethodDecorator {
-  return _CreateDecorator(HttpMethod.DELETE, path)
+export function Delete(): MethodDecorator {
+  return _CreateDecorator(HttpMethod.DELETE)
 }

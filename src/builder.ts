@@ -1,22 +1,22 @@
 import { NextRequest } from "next/server"
 import { match } from "path-to-regexp"
 import {
-  GenerateArgs,
-  GetHeaders,
-  ExecuteMiddlewares,
-  GetExceptionHandler,
-  PrepareResponse,
-} from "./internals"
-import {
   EndpointMetadataPayload,
   Endpoints,
-  NotFoundException,
-  HttpMethod,
-  HttpStatus,
   HTTP_CODE_TOKEN,
   HTTP_METHOD_TOKEN,
   HttpException,
+  HttpMethod,
+  HttpStatus,
+  NotFoundException,
 } from "."
+import {
+  ExecuteMiddlewares,
+  GenerateArgs,
+  GetExceptionHandler,
+  GetHeaders,
+  PrepareResponse,
+} from "./internals"
 
 export class ApiRouteHandler {
   public static build(): Endpoints {
@@ -26,7 +26,7 @@ export class ApiRouteHandler {
 
     // Methods of extended class - endpoints
     const methods = Object.getOwnPropertyNames(proto).filter(
-      (key) => key !== "constructor"
+      (key) => key !== "constructor",
     )
 
     const endpoints: Endpoints = {}
@@ -36,7 +36,7 @@ export class ApiRouteHandler {
       const data: EndpointMetadataPayload = Reflect.getMetadata(
         HTTP_METHOD_TOKEN,
         proto,
-        method
+        method,
       )
 
       // If method is registered as an endpoint, add it to the metadata array
@@ -49,7 +49,7 @@ export class ApiRouteHandler {
 
     // All http methods used in the metadata
     const uniqueHttpMethods = Array.from(
-      new Set(metadata.map((m) => m.httpMethod))
+      new Set(metadata.map((m) => m.httpMethod)),
     ) as HttpMethod[]
 
     for (const httpMethod of uniqueHttpMethods) {
@@ -85,7 +85,7 @@ export class ApiRouteHandler {
           const metadataStatus: HttpStatus | undefined = Reflect.getMetadata(
             HTTP_CODE_TOKEN,
             proto,
-            route.propertyKey
+            route.propertyKey,
           )
 
           // Return builded response
@@ -96,17 +96,17 @@ export class ApiRouteHandler {
           const headers = GetHeaders(proto, route.propertyKey)
 
           // If an exception is thrown, check if there is a catcher for it
-          const excpetionHandler = GetExceptionHandler(
+          const exceptionHandler = GetExceptionHandler(
             e as HttpException,
             proto,
-            route.propertyKey
+            route.propertyKey,
           )
 
-          if (excpetionHandler) {
+          if (exceptionHandler) {
             // If there is a catcher, call it
-            const result = await excpetionHandler.handler(
+            const result = await exceptionHandler.handler(
               e as HttpException,
-              req
+              req,
             )
 
             return PrepareResponse(result, httpMethod, headers)
