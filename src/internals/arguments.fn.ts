@@ -1,33 +1,33 @@
+import { ClassConstructor } from "class-transformer"
 import { NextRequest } from "next/server"
 import { match } from "path-to-regexp"
-import { ClassConstructor } from "class-transformer"
 import {
-  HTTP_METHOD_TOKEN,
   EndpointMetadataPayload,
-  ParameterMetadataPayload,
   Headers,
+  HTTP_METHOD_TOKEN,
+  ParameterMetadataPayload,
+  PARAMS_TOKEN,
   QueryParameters,
   UrlParameters,
-  PARAMS_TOKEN,
 } from ".."
 
 export async function GenerateArgs(
   request: NextRequest,
   target: Function,
-  propertyKey: string
+  propertyKey: string,
 ): Promise<any[]> {
   // Get requested parameters by controller method
   const args: ParameterMetadataPayload[] = Reflect.getMetadata(
     PARAMS_TOKEN,
     target,
-    propertyKey
+    propertyKey,
   )
 
   // Get the types of the parameters for validation
   const paramTypes: ClassConstructor<any>[] = Reflect.getMetadata(
     "design:paramtypes",
     target,
-    propertyKey
+    propertyKey,
   )
 
   if (!args) return []
@@ -65,7 +65,7 @@ export async function GenerateArgs(
         const data: EndpointMetadataPayload = Reflect.getMetadata(
           HTTP_METHOD_TOKEN,
           target,
-          propertyKey
+          propertyKey,
         )
 
         const matcher = match(data.path, { decode: decodeURIComponent })

@@ -5,12 +5,12 @@ export const PARAMS_TOKEN = Symbol("lib:params")
 const _CreateDecorator = (
   type: ArgumentType,
   key?: string,
-  pipes?: ParameterPipe<any>[]
+  pipes?: ParameterPipe<any>[],
 ): ParameterDecorator => {
   return function (
     target: Function | object,
     propertyKey: string | symbol | undefined,
-    index: number
+    index: number,
   ) {
     if (!propertyKey) return
 
